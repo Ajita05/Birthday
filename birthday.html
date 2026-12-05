@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7f0; --card:#ffffff; --text:#2b2230; --muted:#7a6b80;
+  --accent:#ff5d8f; --accent2:#ffb84d; --shadow:0 10px 30px rgba(120,60,90,.15);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#17111c; --card:#241a2c; --text:#f6ecf7; --muted:#b9a7c0; --shadow:0 10px 30px rgba(0,0,0,.45); color-scheme: dark; }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+section{padding:80px 20px;max-width:1000px;margin:0 auto;text-align:center}
+h1,h2{font-family:'Playfair Display',Georgia,serif}
+h2{font-size:clamp(1.8rem,5vw,2.6rem);margin-bottom:12px}
+.sub{color:var(--muted);margin-bottom:36px}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:radial-gradient(circle at 20% 20%,rgba(255,93,143,.25),transparent 50%),
+             radial-gradient(circle at 80% 70%,rgba(255,184,77,.25),transparent 50%);
+  max-width:none;position:relative}
+.hero .tag{letter-spacing:.3em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
+.hero h1{font-size:clamp(2.8rem,10vw,6rem);font-weight:800;line-height:1.1;margin:12px 0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:520px;color:var(--muted)}
+.btn{margin-top:30px;padding:14px 32px;border:0;border-radius:999px;font:600 1rem 'Poppins',sans-serif;cursor:pointer;
+  color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:var(--shadow);transition:transform .2s}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.balloon{position:absolute;bottom:-120px;width:46px;height:58px;border-radius:50% 50% 48% 48%;opacity:.85;animation:rise linear infinite}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:50px;background:var(--muted)}
+@keyframes rise{to{transform:translateY(-130vh) rotate(8deg)}}
+
+/* COUNTDOWN / AGE */
+.age{font-family:'Playfair Display',serif;font-size:clamp(4rem,16vw,9rem);font-weight:800;color:var(--accent)}
+
+/* CAKE */
+.cake{margin:20px auto;width:220px;position:relative;cursor:pointer}
+.cake .layer{height:50px;border-radius:12px;margin-top:-4px}
+.l1{background:#ff8fb1;width:100%}.l2{background:#ffd27a;width:80%;margin-left:10%}.l3{background:#ff5d8f;width:60%;margin-left:20%}
+.candles{display:flex;justify-content:center;gap:22px;height:70px;align-items:flex-end}
+.candle{width:10px;height:36px;background:repeating-linear-gradient(#fff,#fff 6px,#ff5d8f 6px,#ff5d8f 12px);border-radius:3px;position:relative}
+.flame{position:absolute;top:-22px;left:-3px;width:16px;height:22px;background:radial-gradient(#fff3a0,#ffa42e);
+  border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:flicker .3s infinite alternate;transition:opacity .4s}
+.out .flame{opacity:0}
+@keyframes flicker{to{transform:scale(1.1) rotate(4deg)}}
+
+/* GALLERY */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.photo{aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;transition:transform .3s}
+.photo:hover{transform:rotate(-1.5deg) scale(1.03)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.empty{border:2px dashed var(--muted);box-shadow:none}
+
+/* REASONS */
+.reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;text-align:left}
+.reason{background:var(--card);padding:24px;border-radius:18px;box-shadow:var(--shadow)}
+.reason b{display:block;font-size:1.6rem;margin-bottom:6px}
+
+/* LETTER */
+.letter{background:var(--card);padding:40px 28px;border-radius:22px;box-shadow:var(--shadow);text-align:left;max-width:640px;margin:0 auto;white-space:pre-line}
+.letter .sig{margin-top:20px;font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--accent)}
+
+footer{padding:40px 20px calc(40px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--muted)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.reveal{opacity:0;transform:translateY(30px);transition:all .8s}
+.reveal.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <span class="tag">Today is a special day</span>
+  <h1>Happy Birthday,<br><span id="name">Name</span>!</h1>
+  <p id="heroLine">Here’s a little corner of the internet made just for you.</p>
+  <button class="btn" id="partyBtn">Let’s celebrate 🎉</button>
+</section>
+
+<!-- ============ AGE ============ -->
+<section class="reveal">
+  <p class="sub">Another trip around the sun, and you’re now</p>
+  <div class="age" id="age">00</div>
+</section>
+
+<!-- ============ CAKE ============ -->
+<section class="reveal">
+  <h2>Make a wish 🎂</h2>
+  <p class="sub">Tap the cake to blow out the candles</p>
+  <div class="cake" id="cake">
+    <div class="candles" id="candles"></div>
+    <div class="layer l3"></div><div class="layer l2"></div><div class="layer l1"></div>
+  </div>
+  <p id="wishMsg" class="sub" style="margin-top:20px;min-height:1.6em"></p>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="reveal">
+  <h2>Our memories 📸</h2>
+  <p class="sub">A few moments I’ll never forget</p>
+  <div class="grid" id="gallery"></div>
+</section>
+
+<!-- ============ REASONS ============ -->
+<section class="reveal">
+  <h2>Why you’re awesome ✨</h2>
+  <p class="sub">Just a few of the many reasons</p>
+  <div class="reasons" id="reasons"></div>
+</section>
+
+<!-- ============ LETTER ============ -->
+<section class="reveal">
+  <h2>A note for you 💌</h2>
+  <p class="sub">Tap below to open it</p>
+  <button class="btn" id="letterBtn" style="margin:0 0 30px">Open letter</button>
+  <div class="letter" id="letter" hidden></div>
+</section>
+
+<footer>Made with ❤️ for <span id="footName">you</span></footer>
+
+<script>
+/* =========================================================
+   ✏️  EDIT EVERYTHING HERE
+   ========================================================= */
+const CONFIG = {
+  name: "Kartik",
+  age: 25,
+  heroLine: "Here’s a little corner of the internet made just for you.",
+  wish: "I hope every wish you made comes true. 💫",
+  from: "Ajita",
+
+  // Add your photo file names or links here (put image files in the same folder).
+  // Leave "" to show an empty placeholder frame.
+  photos: ["photo1.jpeg","photo2.jpeg","photo3.jpeg","photo4.jpeg","photo6.jpeg" ,"photo7.jpeg","photo8.jpeg"],
+
+  reasons: [
+    { icon:"😄", title:"Your smile",       text:"It can fix a bad day in two seconds." },
+    { icon:"🤝", title:"Always there",     text:"You show up, no matter what." },
+    { icon:"🔥", title:"Your energy",      text:"You make every plan more fun." },
+    { icon:"💛", title:"Your heart",       text:"Kind, honest and genuinely caring." },
+    { icon:"😂", title:"Your humour",      text:"Nobody makes me laugh like you do." },
+    { icon:"🌟", title:"Just being you",   text:"Never change." }
+  ],
+
+   letter: `Happiest Birthday to my favourite person, Kartik! ❤️
+
+I wish I could put into words how special you are to me, but somehow words never feel enough when it comes to you. I still find it so cute how we met at Comic Con, and who would've thought that one random meeting would bring someone into my life who would become this important to me? I'm genuinely so glad that I met you.
+
+Aaj tumhara birthday hai, and I just want you to know ki tum kitne special ho. Not just for me, but as a person. Tumhari personality, tumhara way of looking at things, tumhari baatein, tumhara sense of humour, even the little things you probably don't notice about yourself, mujhe sab pasand hai. I hope tum khud ko kabhi meri nazron se dekh pao, because then you'd understand how amazing you actually are.
+
+I love how you make me smile without even trying. Kabhi tumhari koi random si baat, kabhi tumhara message, kabhi bas tumhara naam screen pe dekhna. It's the smallest things that make me happy, and I hope tumhe bhi pata hai ki you have that effect on me. Tumhare saath baat karte hue time ka pata hi nahi chalta, and honestly, I wish I could freeze some of those moments.
+
+I know you're someone with big dreams and so many things you want to achieve. And on your birthday, meri bas yahi wish hai ki tumhe woh sab mile jiske liye tum itni mehnat karte ho. I hope tumhara career amazing ho, tumhare dreams come true, tumhe endless opportunities milein, aur life tumhe bahut sari khushiyan de. I'm always going to be cheering for you, even on days when you don't believe in yourself.
+
+Aur please, life mein kitna bhi busy ho jao, kitne bhi projects aur coding deadlines aa jaayein, apna khayal rakhna mat bhoolna. You deserve to be taken care of too. You deserve love, peace, appreciation and all the good things in life.
+
+I don't know what the future has planned for us, but I know that I want to make so many more memories with you. I want to know more about you, discover all your little quirks, celebrate your achievements, be there when things get difficult, go on random dates, take stupid pictures and laugh over the most ridiculous things. I want to make ordinary days feel special with you.
+
+And Kartik, I hope you never feel like you aren't enough, because you are. You don't have to achieve something extraordinary every single day to be special. I'm happy with the person you are, and I hope you always have reasons to be proud of yourself.
+
+Thank you for being in my life. Thank you for all the smiles, the conversations and all those little moments that have become so precious to me. I might not say everything perfectly, but I really do care about you, more than you probably realise.
+
+Enjoy every bit of today. Smile a little extra, eat something nice, make some wishes and remember that somewhere there's a girl who's ridiculously happy that she met you. ❤️
+
+Happy Birthday once again, my baby. I hope this new year of your life is beautiful, and I hope I get to be a part of making it even more beautiful.
+
+Love you so much, Kartik. Always keep that smile of yours. 🫂😘❤️✨`
+};
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+
+// Fill text
+document.title = `Happy Birthday ${CONFIG.name}!`;
+$('name').textContent = CONFIG.name;
+$('footName').textContent = CONFIG.name;
+$('heroLine').textContent = CONFIG.heroLine;
+
+// Age count-up
+let started = false;
+function countUp(){
+  if(started) return; started = true;
+  let n = 0; const t = setInterval(()=>{
+    n++; $('age').textContent = String(n).padStart(2,'0');
+    if(n >= CONFIG.age) clearInterval(t);
+  }, 60);
+}
+
+// Candles
+const candles = $('candles');
+for(let i=0;i<5;i++){
+  const c = document.createElement('div'); c.className='candle';
+  c.innerHTML='<div class="flame"></div>'; candles.appendChild(c);
+}
+$('cake').addEventListener('click', ()=>{
+  $('cake').classList.add('out');
+  $('wishMsg').textContent = CONFIG.wish;
+  burst(160);
+});
+
+// Gallery
+const gal = $('gallery');
+CONFIG.photos.forEach((src,i)=>{
+  const d = document.createElement('div'); d.className='photo';
+  if(src){
+    const img = new Image(); img.src = src; img.alt = `Memory ${i+1}`; img.loading='lazy';
+    img.onerror = ()=>{ d.classList.add('empty'); d.textContent='Add photo '+(i+1); };
+    d.appendChild(img);
+  } else { d.classList.add('empty'); d.textContent='Add photo '+(i+1); }
+  gal.appendChild(d);
+});
+
+// Reasons
+CONFIG.reasons.forEach(r=>{
+  const d = document.createElement('div'); d.className='reason';
+  d.innerHTML = `<b>${r.icon} ${r.title}</b><span>${r.text}</span>`;
+  $('reasons').appendChild(d);
+});
+
+// Letter
+$('letterBtn').addEventListener('click', ()=>{
+  const L = $('letter');
+  L.hidden = false;
+  L.innerHTML = '';
+  L.appendChild(document.createTextNode(CONFIG.letter));
+  const s = document.createElement('div'); s.className='sig'; s.textContent = '— ' + CONFIG.from;
+  L.appendChild(s);
+  $('letterBtn').style.display='none';
+  burst(120);
+});
+
+// Balloons
+const colors = ['#ff5d8f','#ffb84d','#6ec6ff','#9b7bff','#5fe3a1'];
+for(let i=0;i<12;i++){
+  const b = document.createElement('div'); b.className='balloon';
+  b.style.left = Math.random()*95+'%';
+  b.style.background = colors[i%colors.length];
+  b.style.animationDuration = (9+Math.random()*8)+'s';
+  b.style.animationDelay = (Math.random()*8)+'s';
+  document.querySelector('.hero').appendChild(b);
+}
+
+// Scroll reveal
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); if(e.target.querySelector('#age')) countUp(); } });
+},{threshold:.25});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Confetti
+const cv = $('confetti'), ctx = cv.getContext('2d');
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+let parts = [];
+function burst(n=120){
+  for(let i=0;i<n;i++){
+    parts.push({x:innerWidth/2, y:innerHeight/2.5, vx:(Math.random()-.5)*14, vy:Math.random()*-12-3,
+      s:Math.random()*8+4, c:colors[Math.floor(Math.random()*colors.length)], r:Math.random()*6, life:120});
+  }
+  if(parts.length===n) loop();
+}
+function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.r+=.2; p.life--;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); ctx.restore(); });
+  parts = parts.filter(p=>p.life>0 && p.y<cv.height+20);
+  if(parts.length) requestAnimationFrame(loop); else ctx.clearRect(0,0,cv.width,cv.height);
+}
+$('partyBtn').addEventListener('click', ()=>{ burst(200); document.querySelectorAll('.reveal')[0].scrollIntoView({behavior:'smooth'}); });
+setTimeout(()=>burst(120), 600);
+</script>
+</body>
+</html>
